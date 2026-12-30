@@ -108,6 +108,8 @@ def fetch(token, after=None):
     except urllib.error.HTTPError as error:
         hint = " (token wrong or expired)" if error.code == 401 else ""
         sys.exit(f"GitHub API answered {error.code}{hint}.")
+    except urllib.error.URLError as error:
+        sys.exit(f"GitHub API not reachable: {error.reason}")
     if body.get("errors"):
         sys.exit("GitHub API error: " + "; ".join(e["message"] for e in body["errors"]))
     return body["data"]["viewer"]
