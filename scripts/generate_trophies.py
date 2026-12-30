@@ -26,6 +26,7 @@ SOFTWARE.
 import json
 import os
 import sys
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -101,8 +102,12 @@ def fetch(token, after=None):
         data=json.dumps({"query": QUERY, "variables": {"after": after}}).encode(),
         headers={"Authorization": f"Bearer {token}", "User-Agent": "profile-trophies"},
     )
-    with urllib.request.urlopen(request, timeout=30) as response:
-        body = json.load(response)
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            body = json.load(response)
+    except urllib.error.HTTPError as error:
+        hint = " (token wrong or expired)" if error.code == 401 else ""
+        sys.exit(f"GitHub API answered {error.code}{hint}.")
     if body.get("errors"):
         sys.exit("GitHub API error: " + "; ".join(e["message"] for e in body["errors"]))
     return body["data"]["viewer"]
